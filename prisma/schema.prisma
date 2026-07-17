@@ -1,0 +1,226 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// USUÁRIO
+// ==========================================
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  passwordHash  String   // nunca armazenamos senha em texto puro
+  createdAt     DateTime @default(now())
+
+  objectives     Objective[]
+  tasks          Task[]
+  calendarEvents CalendarEvent[]
+  libraryItems   LibraryItem[]
+}
+
+// ==========================================
+// OBJETIVO (ex: ENEM, Concurso X, Faculdade)
+// ==========================================
+model Objective {
+  id        String   @id @default(cuid())
+  title     String
+  isActive  Boolean  @default(true) // permite "arquivar" objetivos concluídos/pausados
+  createdAt DateTime @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+
+  subjects  Subject[]
+
+  @@index([userId])
+}
+
+// ==========================================
+// DISCIPLINA (ex: Cálculo I, Redação)
+// ==========================================
+model Subject {
+  id          String   @id @default(cuid())
+  name        String
+  color       String?  // cor pra identificação visual no calendário/dashboard
+  createdAt   DateTime @default(now())
+
+  objective   Objective @relation(fields: [objectiveId], references: [id], onDelete: Cascade)
+  objectiveId String
+
+  contents       Content[]
+  tasks          Task[]
+  calendarEvents CalendarEvent[]
+
+  @@index([objectiveId])
+}
+
+// ==========================================
+// CONTEÚDO (ex: Limites, Derivadas)
+// ==========================================
+enum ProgressStatus {
+  NAO_INICIADO
+  ESTUDANDO
+  REVISAO
+  CONCLUIDO
+}
+
+model Content {
+  id            String         @id @default(cuid())
+  title         String
+  status        ProgressStatus @default(NAO_INICIADO)
+  stoppedNote   String?        // "Onde Parei" - observação livre
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  subject       Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  subjectId     String
+
+  topics        Topic[]
+  notes         Note[]
+  tasks         Task[]
+  calendarEvents CalendarEvent[]
+  libraryItems  LibraryItem[]
+  reviews       Review[]
+
+  @@index([subjectId])
+}
+
+// ==========================================
+// TÓPICO (checklist estruturada dentro do conteúdo)
+// alimenta o "Onde Parei" de forma precisa
+// ==========================================
+model Topic {
+  id          String   @id @default(cuid())
+  title       String
+  isCompleted Boolean  @default(false)
+  order       Int      // define a ordem de exibição/estudo
+
+  content     Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  contentId   String
+
+  @@index([contentId])
+}
+
+// ==========================================
+// ANOTAÇÃO (texto livre, várias por conteúdo)
+// ==========================================
+model Note {
+  id        String   @id @default(cuid())
+  body      String   @db.Text
+  createdAt DateTime @default(now())
+
+  content   Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  contentId String
+
+  @@index([contentId])
+}
+
+// ==========================================
+// TAREFA
+// ==========================================
+enum Priority {
+  BAIXA
+  MEDIA
+  ALTA
+}
+
+enum TaskStatus {
+  PENDENTE
+  EM_ANDAMENTO
+  CONCLUIDA
+}
+
+model Task {
+  id        String     @id @default(cuid())
+  title     String
+  dueDate   DateTime?
+  priority  Priority   @default(MEDIA)
+  status    TaskStatus @default(PENDENTE)
+  createdAt DateTime   @default(now())
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+
+  // vínculos OPCIONAIS - tarefa pode ser avulsa
+  subject   Subject?   @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  subjectId String?
+  content   Content?   @relation(fields: [contentId], references: [id], onDelete: SetNull)
+  contentId String?
+
+  @@index([userId])
+}
+
+// ==========================================
+// EVENTO DE CALENDÁRIO (prova, trabalho, revisão)
+// ==========================================
+enum EventType {
+  PROVA
+  TRABALHO
+  REVISAO
+  OUTRO
+}
+
+model CalendarEvent {
+  id        String    @id @default(cuid())
+  title     String
+  type      EventType
+  date      DateTime
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+
+  subject   Subject?  @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  subjectId String?
+  content   Content?  @relation(fields: [contentId], references: [id], onDelete: SetNull)
+  contentId String?
+
+  @@index([userId])
+}
+
+// ==========================================
+// BIBLIOTECA (PDFs, links, resumos)
+// ==========================================
+enum LibraryType {
+  PDF
+  LINK
+  RESUMO
+}
+
+model LibraryItem {
+  id        String      @id @default(cuid())
+  title     String
+  type      LibraryType
+  url       String?     // link externo ou caminho do arquivo armazenado
+  createdAt DateTime    @default(now())
+
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+
+  content   Content?    @relation(fields: [contentId], references: [id], onDelete: SetNull)
+  contentId String?
+
+  @@index([userId])
+}
+
+// ==========================================
+// REVISÃO PROGRAMADA
+// ==========================================
+model Review {
+  id            String   @id @default(cuid())
+  scheduledDate DateTime
+  isCompleted   Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  content       Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  contentId     String
+
+  @@index([contentId])
+}
