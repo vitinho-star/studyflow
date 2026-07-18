@@ -8,8 +8,8 @@ export default function DashboardLayout({
 }) {
   return (
     <div className="min-h-screen bg-slate-50">
-      <nav className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-6">
+      <nav className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between flex-wrap gap-2">
+        <div className="flex items-center gap-5 flex-wrap">
           <span className="font-bold text-indigo-600">StudyFlow</span>
           <Link
             href="/dashboard"
@@ -40,6 +40,12 @@ export default function DashboardLayout({
             className="text-sm text-slate-600 hover:text-indigo-600"
           >
             Calendário
+          </Link>
+          <Link
+            href="/dashboard/library"
+            className="text-sm text-slate-600 hover:text-indigo-600"
+          >
+            Biblioteca
           </Link>
         </div>
         <LogoutButton />
