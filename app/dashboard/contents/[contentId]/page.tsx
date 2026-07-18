@@ -6,6 +6,7 @@ import { StatusSelector } from "@/components/features/contents/StatusSelector";
 import { TopicList } from "@/components/features/topics/TopicList";
 import { StoppedNoteBox } from "@/components/features/contents/StoppedNoteBox";
 import { DeleteContentButton } from "@/components/features/contents/DeleteContentButton";
+import { NoteList } from "@/components/features/notes/NoteList";
 
 export default async function ContentDetailPage({
   params,
@@ -20,6 +21,7 @@ export default async function ContentDetailPage({
     include: {
       subject: { include: { objective: true } },
       topics: { orderBy: { order: "asc" } },
+      notes: { orderBy: { createdAt: "desc" } },
     },
   });
 
@@ -64,6 +66,13 @@ export default async function ContentDetailPage({
           contentId={content.id}
           initialValue={content.stoppedNote ?? ""}
         />
+      </div>
+
+      <div className="mt-8">
+        <h2 className="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-3">
+          Anotações
+        </h2>
+        <NoteList contentId={content.id} notes={content.notes} />
       </div>
     </div>
   );
