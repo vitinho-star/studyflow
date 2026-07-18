@@ -29,6 +29,12 @@ export default function DashboardLayout({
           >
             Tarefas
           </Link>
+          <Link
+            href="/dashboard/reviews"
+            className="text-sm text-slate-600 hover:text-indigo-600"
+          >
+            Revisões
+          </Link>
         </div>
         <LogoutButton />
       </nav>

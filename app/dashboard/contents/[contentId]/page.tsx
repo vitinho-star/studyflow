@@ -7,6 +7,7 @@ import { TopicList } from "@/components/features/topics/TopicList";
 import { StoppedNoteBox } from "@/components/features/contents/StoppedNoteBox";
 import { DeleteContentButton } from "@/components/features/contents/DeleteContentButton";
 import { NoteList } from "@/components/features/notes/NoteList";
+import { ReviewList } from "@/components/features/reviews/ReviewList";
 
 export default async function ContentDetailPage({
   params,
@@ -22,6 +23,7 @@ export default async function ContentDetailPage({
       subject: { include: { objective: true } },
       topics: { orderBy: { order: "asc" } },
       notes: { orderBy: { createdAt: "desc" } },
+      reviews: { orderBy: { scheduledDate: "asc" } },
     },
   });
 
@@ -66,6 +68,13 @@ export default async function ContentDetailPage({
           contentId={content.id}
           initialValue={content.stoppedNote ?? ""}
         />
+      </div>
+
+      <div className="mt-8">
+        <h2 className="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-3">
+          Revisões programadas
+        </h2>
+        <ReviewList contentId={content.id} reviews={content.reviews} />
       </div>
 
       <div className="mt-8">
