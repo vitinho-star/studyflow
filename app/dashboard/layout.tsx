@@ -33,19 +33,25 @@ export default function DashboardLayout({
             href="/dashboard/reviews"
             className="text-sm text-slate-600 hover:text-indigo-600"
           >
-            Revisões
+            Revisoes
           </Link>
           <Link
             href="/dashboard/calendar"
             className="text-sm text-slate-600 hover:text-indigo-600"
           >
-            Calendário
+            Calendario
           </Link>
           <Link
             href="/dashboard/library"
             className="text-sm text-slate-600 hover:text-indigo-600"
           >
             Biblioteca
+          </Link>
+          <Link
+            href="/dashboard/stats"
+            className="text-sm text-slate-600 hover:text-indigo-600"
+          >
+            Estatisticas
           </Link>
         </div>
         <LogoutButton />
