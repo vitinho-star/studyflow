@@ -23,6 +23,12 @@ export default function DashboardLayout({
           >
             Objetivos
           </Link>
+          <Link
+            href="/dashboard/tasks"
+            className="text-sm text-slate-600 hover:text-indigo-600"
+          >
+            Tarefas
+          </Link>
         </div>
         <LogoutButton />
       </nav>
