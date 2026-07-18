@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { SubjectForm } from "@/components/features/subjects/SubjectForm";
 import { DeleteSubjectButton } from "@/components/features/subjects/DeleteSubjectButton";
 
@@ -46,9 +47,12 @@ export default async function ObjectiveDetailPage({
             key={subject.id}
             className="flex items-center justify-between bg-white border border-slate-200 rounded-lg p-4"
           >
-            <span className="font-medium text-slate-800">
+            <Link
+              href={`/dashboard/subjects/${subject.id}`}
+              className="font-medium text-slate-800 hover:text-indigo-600"
+            >
               {subject.name}
-            </span>
+            </Link>
             <DeleteSubjectButton subjectId={subject.id} />
           </div>
         ))}
