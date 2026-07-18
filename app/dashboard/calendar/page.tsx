@@ -22,7 +22,7 @@ export default async function CalendarPage({
 
   const now = new Date();
   const year = params.year ? parseInt(params.year) : now.getFullYear();
-  const month = params.month ? parseInt(params.month) : now.getMonth(); // 0-indexado
+  const month = params.month ? parseInt(params.month) : now.getMonth();
 
   const gridDays = getMonthGrid(year, month);
   const gridStart = gridDays[0];
@@ -48,7 +48,6 @@ export default async function CalendarPage({
     }),
   ]);
 
-  // Agrupa tudo por data (formato "YYYY-MM-DD") pra ser fácil de consultar na grade
   const eventsByDay = new Map<string, typeof events>();
   for (const event of events) {
     const key = formatDateKey(new Date(event.date));
@@ -71,7 +70,6 @@ export default async function CalendarPage({
     reviewsByDay.get(key)!.push(review);
   }
 
-  // Cálculo do mês anterior/seguinte para os links de navegação
   let prevMonth = month - 1;
   let prevYear = year;
   if (prevMonth < 0) {
@@ -88,7 +86,7 @@ export default async function CalendarPage({
   const todayKey = formatDateKey(now);
 
   return (
-    <div className="p-8 max-w-5xl mx-auto">
+    <div className="p-4 sm:p-8 max-w-5xl mx-auto">
       <h1 className="text-2xl font-bold text-slate-800 mb-6">Calendário</h1>
 
       <div className="mb-6">
@@ -119,68 +117,70 @@ export default async function CalendarPage({
         ))}
       </div>
 
-      <div className="grid grid-cols-7 gap-1">
-        {gridDays.map((day) => {
-          const key = formatDateKey(day);
-          const isCurrentMonth = day.getMonth() === month;
-          const isToday = key === todayKey;
+      <div className="overflow-x-auto">
+        <div className="grid grid-cols-7 gap-1 min-w-[500px]">
+          {gridDays.map((day) => {
+            const key = formatDateKey(day);
+            const isCurrentMonth = day.getMonth() === month;
+            const isToday = key === todayKey;
 
-          const dayEvents = eventsByDay.get(key) ?? [];
-          const dayTasks = tasksByDay.get(key) ?? [];
-          const dayReviews = reviewsByDay.get(key) ?? [];
+            const dayEvents = eventsByDay.get(key) ?? [];
+            const dayTasks = tasksByDay.get(key) ?? [];
+            const dayReviews = reviewsByDay.get(key) ?? [];
 
-          return (
-            <div
-              key={key}
-              className={`min-h-[90px] border rounded p-1 ${
-                isCurrentMonth
-                  ? "bg-white border-slate-200"
-                  : "bg-slate-50 border-slate-100"
-              } ${isToday ? "ring-2 ring-indigo-500" : ""}`}
-            >
+            return (
               <div
-                className={`text-xs mb-1 ${
-                  isCurrentMonth ? "text-slate-700" : "text-slate-300"
-                } ${isToday ? "font-bold text-indigo-600" : ""}`}
+                key={key}
+                className={`min-h-[60px] sm:min-h-[90px] border rounded p-0.5 sm:p-1 ${
+                  isCurrentMonth
+                    ? "bg-white border-slate-200"
+                    : "bg-slate-50 border-slate-100"
+                } ${isToday ? "ring-2 ring-indigo-500" : ""}`}
               >
-                {day.getDate()}
+                <div
+                  className={`text-xs mb-1 ${
+                    isCurrentMonth ? "text-slate-700" : "text-slate-300"
+                  } ${isToday ? "font-bold text-indigo-600" : ""}`}
+                >
+                  {day.getDate()}
+                </div>
+
+                <div className="space-y-0.5">
+                  {dayEvents.map((event) => (
+                    <EventBadge
+                      key={event.id}
+                      id={event.id}
+                      title={event.title}
+                      type={event.type}
+                    />
+                  ))}
+
+                  {dayTasks.map((task) => (
+                    <Link
+                      key={task.id}
+                      href="/dashboard/tasks"
+                      className="block text-[11px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 truncate"
+                      title={task.title}
+                    >
+                      ✓ {task.title}
+                    </Link>
+                  ))}
+
+                  {dayReviews.map((review) => (
+                    <Link
+                      key={review.id}
+                      href={`/dashboard/contents/${review.contentId}`}
+                      className="block text-[11px] px-1.5 py-0.5 rounded bg-green-100 text-green-700 truncate"
+                      title={review.content.title}
+                    >
+                      ↻ {review.content.title}
+                    </Link>
+                  ))}
+                </div>
               </div>
-
-              <div className="space-y-0.5">
-                {dayEvents.map((event) => (
-                  <EventBadge
-                    key={event.id}
-                    id={event.id}
-                    title={event.title}
-                    type={event.type}
-                  />
-                ))}
-
-                {dayTasks.map((task) => (
-                  <Link
-                    key={task.id}
-                    href="/dashboard/tasks"
-                    className="block text-[11px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 truncate"
-                    title={task.title}
-                  >
-                    ✓ {task.title}
-                  </Link>
-                ))}
-
-                {dayReviews.map((review) => (
-                  <Link
-                    key={review.id}
-                    href={`/dashboard/contents/${review.contentId}`}
-                    className="block text-[11px] px-1.5 py-0.5 rounded bg-green-100 text-green-700 truncate"
-                    title={review.content.title}
-                  >
-                    ↻ {review.content.title}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </div>
   );
