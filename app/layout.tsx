@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "StudyFlow",
-  description: "Sua plataforma de organização de estudos",
+  title: "Estudaí",
+  description: "Organize. Estude. Evolua",
 };
 
 export default function RootLayout({
