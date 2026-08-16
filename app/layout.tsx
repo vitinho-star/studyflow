@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Estudaí",
+  title: "StudyFlow",
   description: "Organize. Estude. Evolua",
 };
 
